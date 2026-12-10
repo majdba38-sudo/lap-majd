@@ -13,7 +13,8 @@
   var btnNext = document.getElementById('btnNext');
   var btnPrev = document.getElementById('btnPrev');
   var index   = 0;
-  var lock    = false;
+  var chemT   = null;
+  var SPARK_COLORS = ['#0fb5ae', '#7c5cff', '#ffb703', '#ff5d5d', '#3ddc97', '#2f80ed'];
 
   /* ---------------- سكة الشرائح ---------------- */
   slides.forEach(function (s, i) {
@@ -31,9 +32,8 @@
   /* ---------------- الانتقال بين الشرائح ---------------- */
   function go(n, silent) {
     n = Math.max(0, Math.min(total - 1, n));
-    if (n === index || lock) { if (n === index) return; }
+    if (n === index) return;
     var dir = n > index ? 1 : -1;
-    lock = true;
 
     index = n;
     slides.forEach(function (s, i) {
@@ -51,8 +51,36 @@
     var inner = slides[index].querySelector('.slide-inner');
     if (inner) inner.scrollTop = 0;
 
-    if (!silent) burst(dir);
-    setTimeout(function () { lock = false; }, 520);
+    if (!silent) {
+      burst(dir);
+      if (index === 4) chemReaction();   /* تفاعل كيميائي عند دخول شريحة الحبر */
+    }
+  }
+
+  /* تفاعل كيميائي مرتبط بالانتقال إلى شريحة «بين أيونين» */
+  var chemBox = document.getElementById('chemReaction');
+  function chemReaction() {
+    if (!chemBox) return;
+    chemBox.classList.remove('go');
+    void chemBox.offsetWidth;
+    chemBox.classList.add('go');
+    clearTimeout(chemT);
+    chemT = setTimeout(function () { chemBox.classList.remove('go'); }, 1500);
+  }
+  if (chemBox) {
+    for (var cd = 0; cd < 22; cd++) {
+      (function (cd) {
+        var d = document.createElement('i');
+        var ang = (Math.PI * 2 * cd) / 22 + Math.random() * 0.3;
+        var dist = 140 + Math.random() * 320;
+        d.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        d.style.setProperty('--ty', (Math.sin(ang) * dist * 0.75).toFixed(0) + 'px');
+        d.style.setProperty('--s', (14 + Math.random() * 34).toFixed(0) + 'px');
+        d.style.setProperty('--c', SPARK_COLORS[cd % SPARK_COLORS.length]);
+        d.style.setProperty('--dl', (Math.random() * 0.35).toFixed(2) + 's');
+        chemBox.appendChild(d);
+      })(cd);
+    }
   }
 
   function next() { go(index + 1); }
@@ -89,7 +117,6 @@
   }, { passive: true });
 
   /* ---------------- شرر مفاجئ عند التنقل ---------------- */
-  var SPARK_COLORS = ['#0fb5ae', '#7c5cff', '#ffb703', '#ff5d5d', '#3ddc97', '#2f80ed'];
   function burst(dir) {
     var originX = dir > 0 ? window.innerWidth * 0.12 : window.innerWidth * 0.88;
     var originY = window.innerHeight * 0.5;

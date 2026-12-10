@@ -210,6 +210,21 @@ body::after{
   .slide{transition-duration:.2s}
 }
 
+/* تفاعل كيميائي (شريحة الحبر) */
+.chem-reaction{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0;transition:opacity .3s}
+.chem-reaction.go{opacity:1}
+.chem-reaction i{
+  position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;
+  background:var(--c);transform:translate(-50%,-50%) scale(0);opacity:0;
+  box-shadow:0 0 22px var(--c);
+}
+.chem-reaction.go i{animation:chemPop 1.4s var(--ease) forwards;animation-delay:var(--dl)}
+@keyframes chemPop{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+  25%{opacity:.9}
+  100%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.15);opacity:0}
+}
+
 /* شرر التنقل المفاجئ */
 .spark{
   position:fixed;width:9px;height:9px;border-radius:50%;z-index:60;pointer-events:none;
